@@ -1,1 +1,725 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bistrô & Cozinha — Cardápio Digital</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171b22;
+      --surface-2: #202631;
+      --text: #f7f8fa;
+      --muted: #a3adbf;
+      --accent: #e09f3e;
+      --accent-soft: rgba(224, 159, 62, 0.14);
+      --border: rgba(255, 255, 255, 0.09);
+      --danger: #e05252;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #0c0e12 0%, #141820 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(15, 17, 21, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      display: block;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #111317;
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      background: rgba(224, 82, 82, 0.16);
+      color: #ff8c8c;
+      border-color: rgba(224, 82, 82, 0.35);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--accent-soft), rgba(32, 38, 49, 0.92));
+      border: 1px solid rgba(224, 159, 62, 0.28);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .controls {
+      margin-bottom: 16px;
+    }
+
+    .input, .textarea {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #111317;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card img {
+      width: 100%;
+      height: 185px;
+      object-fit: cover;
+      background: var(--surface-2);
+    }
+
+    .placeholder-img {
+      height: 185px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .card-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .cat-tag {
+      font-size: 0.72rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .card-desc {
+      font-size: 0.83rem;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .price {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.74);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .admin-list {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .admin-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 24px 16px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div>
+        <span class="brand-title">BISTRÔ & COZINHA</span>
+        <span class="brand-sub">Cardápio Digital • Terça a Domingo, 11h às 23h</span>
+      </div>
+      <div class="actions">
+        <button class="btn btn-accent" id="openCartBtn" type="button">Pedido (<span id="cartCount">0</span>)</button>
+        <button class="btn" id="openAdminBtn" type="button">Painel Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Sabores da Casa</h1>
+      <p>Pratos preparados na hora, massas artesanais, sobremesas e bebidas geladas. Monte seu pedido e envie direto no WhatsApp.</p>
+    </section>
+
+    <div class="controls">
+      <input class="input" id="searchInput" type="search" placeholder="Buscar prato, ingrediente ou bebida..." />
+    </div>
+
+    <div class="categories" id="categoryBar"></div>
+    <div class="grid" id="dishGrid"></div>
+  </main>
+
+  <footer>
+    Bistrô & Cozinha • Exemplo de Catálogo Interativo
+  </footer>
+
+  <!-- Modal Pedido -->
+  <div class="modal-backdrop" id="cartModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Seu Pedido</h3>
+        <button class="btn" id="closeCartBtn" type="button">Fechar</button>
+      </div>
+      <div id="cartItems"></div>
+      <div style="margin-top: 14px; display: flex; justify-content: space-between; font-weight: 800;">
+        <span>Total</span>
+        <span id="cartTotal">R$ 0,00</span>
+      </div>
+      <button class="btn btn-accent" id="sendWhatsappBtn" type="button" style="width: 100%; margin-top: 14px;">
+        Enviar pedido no WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Admin -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Painel do Restaurante</h3>
+        <button class="btn" id="closeAdminBtn" type="button">Fechar</button>
+      </div>
+
+      <form id="loginForm" class="form-grid">
+        <div>
+          <label class="field-label" for="adminUser">Usuário (exemplo: admin)</label>
+          <input class="input" id="adminUser" type="text" required autocomplete="username" />
+        </div>
+        <div>
+          <label class="field-label" for="adminPass">Senha (exemplo: 1234)</label>
+          <input class="input" id="adminPass" type="password" required autocomplete="current-password" />
+        </div>
+        <button class="btn btn-accent" type="submit">Entrar</button>
+      </form>
+
+      <div id="adminPanelContent" style="display: none;">
+        <form id="addDishForm" class="form-grid">
+          <div>
+            <label class="field-label" for="dName">Nome do prato ou bebida</label>
+            <input class="input" id="dName" type="text" required placeholder="Ex: Filé ao Molho Madeira" />
+          </div>
+          <div>
+            <label class="field-label" for="dCategory">Categoria</label>
+            <input class="input" id="dCategory" type="text" placeholder="Ex: Pratos Principais, Massas, Sobremesas, Bebidas" />
+          </div>
+          <div>
+            <label class="field-label" for="dPrice">Preço (R$)</label>
+            <input class="input" id="dPrice" type="number" step="0.01" min="0" required placeholder="48.90" />
+          </div>
+          <div>
+            <label class="field-label" for="dImage">URL da foto (opcional)</label>
+            <input class="input" id="dImage" type="url" placeholder="https://..." />
+          </div>
+          <div>
+            <label class="field-label" for="dFile">Ou escolher foto da galeria / arquivos</label>
+            <input class="input" id="dFile" type="file" accept="image/*" />
+          </div>
+          <div>
+            <label class="field-label" for="dDesc">Descrição / Ingredientes</label>
+            <textarea class="textarea" id="dDesc" rows="2" placeholder="Acompanhamentos, ponto da carne ou detalhes..."></textarea>
+          </div>
+          <button class="btn btn-accent" type="submit">Adicionar ao cardápio</button>
+        </form>
+
+        <div class="admin-list" id="adminDishList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = "5541999999999";
+    const ADMIN_USER = "admin";
+    const ADMIN_PASS = "1234";
+    const STORAGE_KEY = "restaurante_exemplo_menu_v1";
+
+    const DEFAULT_DISHES = [
+      {
+        id: "1",
+        name: "Bife Ancho na Brasa",
+        category: "Pratos Principais",
+        price: 64.90,
+        image: "",
+        description: "Corte macio grelhado na brasa com batatas rústicas e manteiga de ervas."
+      },
+      {
+        id: "2",
+        name: "Talharim ao Molho Pomodoro",
+        category: "Massas",
+        price: 42.00,
+        image: "",
+        description: "Massa fresca com molho de tomates assados, manjericão e parmesão."
+      },
+      {
+        id: "3",
+        name: "Pudim de Leite Condensado",
+        category: "Sobremesas",
+        price: 19.50,
+        image: "",
+        description: "Clássico cremoso com calda de caramelo caseira."
+      },
+      {
+        id: "4",
+        name: "Limonada Siciliana com Hortelã",
+        category: "Bebidas",
+        price: 14.00,
+        image: "",
+        description: "Servida bem gelada com raspas de limão siciliano."
+      }
+    ];
+
+    let dishes = loadDishes();
+    let cart = [];
+    let selectedCategory = "Todos";
+    let isLoggedIn = false;
+
+    function loadDishes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...DEFAULT_DISHES];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_DISHES];
+      } catch {
+        return [...DEFAULT_DISHES];
+      }
+    }
+
+    function saveDishes() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dishes));
+        return true;
+      } catch {
+        alert("Espaço de armazenamento do navegador cheio. Remova algum item antigo ou use URL de imagem.");
+        return false;
+      }
+    }
+
+    function formatBRL(value) {
+      return Number(value || 0).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+    }
+
+    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = () => reject(new Error("Falha ao processar imagem"));
+          img.src = String(reader.result || "");
+        };
+        reader.onerror = () => reject(new Error("Falha ao ler arquivo"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      const cats = ["Todos", ...new Set(dishes.map(d => d.category || "Cardápio"))];
+      bar.innerHTML = "";
+      cats.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (cat === selectedCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          selectedCategory = cat;
+          renderCategories();
+          renderDishes();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderDishes() {
+      const grid = document.getElementById("dishGrid");
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const filtered = dishes.filter(d => {
+        const matchCat = selectedCategory === "Todos" || (d.category || "Cardápio") === selectedCategory;
+        const matchText =
+          !query ||
+          (d.name || "").toLowerCase().includes(query) ||
+          (d.description || "").toLowerCase().includes(query) ||
+          (d.category || "").toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      grid.innerHTML = "";
+      if (!filtered.length) {
+        grid.innerHTML = "<p style='color: var(--muted);'>Nenhum item encontrado.</p>";
+        return;
+      }
+
+      filtered.forEach(d => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const imgHtml = d.image
+          ? `<img src="${d.image}" alt="${d.name}" />`
+          : `<div class="placeholder-img">Foto ilustrativa do prato</div>`;
+
+        card.innerHTML = `
+          ${imgHtml}
+          <div class="card-body">
+            <span class="cat-tag">${d.category || "Cardápio"}</span>
+            <h2 class="card-title">${d.name}</h2>
+            <p class="card-desc">${d.description || ""}</p>
+            <div class="price">${formatBRL(d.price)}</div>
+            <button class="btn btn-accent" type="button" style="margin-top:8px;">Adicionar ao pedido</button>
+          </div>
+        `;
+
+        card.querySelector("button").onclick = () => addToCart(d.id);
+        grid.appendChild(card);
+      });
+    }
+
+    function addToCart(id) {
+      const item = dishes.find(d => d.id === id);
+      if (!item) return;
+      const existing = cart.find(c => c.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+      }
+      renderCartBadge();
+    }
+
+    function renderCartBadge() {
+      const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+      document.getElementById("cartCount").textContent = String(totalQty);
+    }
+
+    function renderCartModal() {
+      const container = document.getElementById("cartItems");
+      const totalEl = document.getElementById("cartTotal");
+      if (!cart.length) {
+        container.innerHTML = "<p style='color: var(--muted);'>Seu pedido está vazio.</p>";
+        totalEl.textContent = formatBRL(0);
+        return;
+      }
+
+      container.innerHTML = "";
+      let total = 0;
+      cart.forEach(item => {
+        total += item.price * item.qty;
+        const row = document.createElement("div");
+        row.className = "cart-item";
+        row.innerHTML = `
+          <span>${item.qty}x ${item.name}</span>
+          <strong>${formatBRL(item.price * item.qty)}</strong>
+        `;
+        container.appendChild(row);
+      });
+      totalEl.textContent = formatBRL(total);
+    }
+
+    document.getElementById("openCartBtn").onclick = () => {
+      renderCartModal();
+      document.getElementById("cartModal").classList.add("open");
+    };
+
+    document.getElementById("closeCartBtn").onclick = () => {
+      document.getElementById("cartModal").classList.remove("open");
+    };
+
+    document.getElementById("sendWhatsappBtn").onclick = () => {
+      if (!cart.length) return;
+      const lines = cart.map(i => `- ${i.qty}x ${i.name} (${formatBRL(i.price * i.qty)})`);
+      const total = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+      const msg = `Olá! Gostaria de fazer o pedido:\n${lines.join("\n")}\nTotal: ${formatBRL(total)}`;
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank", "noopener");
+    };
+
+    document.getElementById("openAdminBtn").onclick = () => {
+      document.getElementById("loginForm").style.display = isLoggedIn ? "none" : "flex";
+      document.getElementById("adminPanelContent").style.display = isLoggedIn ? "block" : "none";
+      if (isLoggedIn) renderAdminDishes();
+      document.getElementById("adminModal").classList.add("open");
+    };
+
+    document.getElementById("closeAdminBtn").onclick = () => {
+      document.getElementById("adminModal").classList.remove("open");
+    };
+
+    document.getElementById("loginForm").onsubmit = e => {
+      e.preventDefault();
+      const user = document.getElementById("adminUser").value.trim();
+      const pass = document.getElementById("adminPass").value;
+      if (user === ADMIN_USER && pass === ADMIN_PASS) {
+        isLoggedIn = true;
+        document.getElementById("loginForm").style.display = "none";
+        document.getElementById("adminPanelContent").style.display = "block";
+        renderAdminDishes();
+      } else {
+        alert("Usuário ou senha inválidos.");
+      }
+    };
+
+    document.getElementById("addDishForm").onsubmit = async e => {
+      e.preventDefault();
+      const name = document.getElementById("dName").value.trim();
+      const category = document.getElementById("dCategory").value.trim() || "Cardápio";
+      const price = parseFloat(document.getElementById("dPrice").value);
+      const urlInput = document.getElementById("dImage").value.trim();
+      const fileInput = document.getElementById("dFile");
+      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+      const description = document.getElementById("dDesc").value.trim();
+
+      if (!name || isNaN(price)) return;
+
+      let image = urlInput;
+      if (file) {
+        try {
+          image = await compressImageFile(file);
+        } catch {
+          image = urlInput;
+        }
+      }
+
+      const newDish = {
+        id: String(Date.now()),
+        name,
+        category,
+        price,
+        image,
+        description
+      };
+
+      dishes.unshift(newDish);
+      if (!saveDishes()) {
+        dishes.shift();
+        return;
+      }
+
+      e.target.reset();
+      renderCategories();
+      renderDishes();
+      renderAdminDishes();
+    };
+
+    function renderAdminDishes() {
+      const list = document.getElementById("adminDishList");
+      list.innerHTML = "";
+      dishes.forEach(d => {
+        const item = document.createElement("div");
+        item.className = "admin-item";
+        item.innerHTML = `
+          <div>
+            <strong>${d.name}</strong><br />
+            <span style="color: var(--muted);">${d.category || "Cardápio"} • ${formatBRL(d.price)}</span>
+          </div>
+          <button class="btn btn-danger" type="button">Excluir</button>
+        `;
+        item.querySelector("button").onclick = () => {
+          dishes = dishes.filter(x => x.id !== d.id);
+          saveDishes();
+          renderCategories();
+          renderDishes();
+          renderAdminDishes();
+        };
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById("searchInput").oninput = renderDishes;
+
+    renderCategories();
+    renderDishes();
+    renderCartBadge();
+  </script>
+</body>
+</html>
